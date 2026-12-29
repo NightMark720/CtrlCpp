@@ -57,6 +57,11 @@ public sealed class SettingsService
             })
             .Distinct()
             .ToList();
+        Settings.ExcludedKeywords = Settings.ExcludedKeywords
+            .Where(k => !string.IsNullOrWhiteSpace(k))
+            .Select(k => k.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     public void Save()
@@ -79,5 +84,16 @@ public sealed class SettingsService
         // 快照引用读取（列表由 UI 线程整表替换，避免与读取线程的并发修改竞态）
         var snapshot = Settings.ExcludedApps;
         return snapshot.Contains(exeName.ToLowerInvariant());
+    }
+
+    /// <summary>文本是否包含任一排除关键词（不区分大小写的包含匹配）。</summary>
+    public bool IsKeywordExcluded(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        // 快照引用读取（列表由 UI 线程整表替换，避免与读取线程的并发修改竞态）
+        var snapshot = Settings.ExcludedKeywords;
+        foreach (var k in snapshot)
+            if (text.Contains(k, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 }

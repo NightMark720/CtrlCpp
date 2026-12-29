@@ -14,6 +14,7 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     public sealed record ExcludedRow(string ExeName, string Display);
 
     private readonly ObservableCollection<ExcludedRow> _excluded = new();
+    private readonly ObservableCollection<string> _keywords = new();
     private bool _loaded;
     private bool _hotkeyRecording;
     private bool _updateBusy;
@@ -23,6 +24,7 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     {
         InitializeComponent();
         ExcludedList.ItemsSource = _excluded;
+        KeywordList.ItemsSource = _keywords;
         Loaded += OnLoaded;
         AppServices.HistoryChanged += OnHistoryChanged;
         Closed += (_, _) =>
@@ -42,6 +44,7 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         CacheLimitBox.Text = s.CacheLimitMB.ToString();
         ShowHotkey();
         foreach (var exe in s.ExcludedApps) _excluded.Add(new ExcludedRow(exe, exe));
+        foreach (var kw in s.ExcludedKeywords) _keywords.Add(kw);
         VersionRun.Text = $"CtrlC++ v{typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"}";
         RefreshUsage();
     }
@@ -134,6 +137,47 @@ public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
         if (listRow != null) _excluded.Remove(listRow);
         AppServices.Settings.Save();
         LogService.Log($"已取消排除：{row.ExeName}");
+    }
+
+    private void OnKeywordKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        AddKeyword();
+    }
+
+    private void OnAddKeyword(object sender, RoutedEventArgs e) => AddKeyword();
+
+    private void AddKeyword()
+    {
+        var kw = KeywordBox.Text.Trim();
+        if (kw.Length == 0) return;
+        var s = AppServices.Settings.Settings;
+        if (s.ExcludedKeywords.Any(k => string.Equals(k, kw, StringComparison.OrdinalIgnoreCase)))
+        {
+            KeywordBox.Clear();
+            return;
+        }
+        // 整表替换（读取线程会并发遍历列表，不能原地 Add）
+        s.ExcludedKeywords = s.ExcludedKeywords.Append(kw).ToList();
+        _keywords.Add(kw);
+        AppServices.Settings.Save();
+        LogService.Log($"已添加排除关键词：{kw}");
+        KeywordBox.Clear();
+    }
+
+    private void OnRemoveKeyword(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not string kw) return;
+        var s = AppServices.Settings.Settings;
+        // 整表替换（读取线程会并发遍历列表，不能原地 Remove）
+        s.ExcludedKeywords = s.ExcludedKeywords
+            .Where(k => !string.Equals(k, kw, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        var listItem = _keywords.FirstOrDefault(k => string.Equals(k, kw, StringComparison.OrdinalIgnoreCase));
+        if (listItem != null) _keywords.Remove(listItem);
+        AppServices.Settings.Save();
+        LogService.Log($"已移除排除关键词：{kw}");
     }
 
     private void OnClearAll(object sender, RoutedEventArgs e)

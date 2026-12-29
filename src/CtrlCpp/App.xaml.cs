@@ -179,6 +179,12 @@ public partial class App : Application
                 LogService.Log($"来源 {payload.SourceApp} 在排除列表，跳过");
                 return;
             }
+            if (payload.Kind is ItemKind.Text or ItemKind.Url
+                && AppServices.Settings.IsKeywordExcluded(payload.FullText ?? payload.Preview))
+            {
+                LogService.Log("内容命中排除关键词，跳过");
+                return;
+            }
             string? mediaRel = null;
             if (payload.Kind == ItemKind.Image && payload.PngBytes is { Length: > 0 })
                 mediaRel = AppServices.Media.SavePng(payload.PngBytes, payload.ContentHash[..16].ToLowerInvariant());
