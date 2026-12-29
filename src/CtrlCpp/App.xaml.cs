@@ -83,7 +83,8 @@ public partial class App : Application
         settingsSvc.Load();
         AppServices.Settings = settingsSvc;
 
-        ThemeService.ApplyDark();
+        ThemeService.ApplySystemTheme();
+        ThemeService.StartWatching();
 
         // 存储
         var store = new HistoryStore();
@@ -263,26 +264,22 @@ public partial class App : Application
             _ = stack.Children.Add(new TextBlock
             {
                 Text = "CtrlC++ 已在后台运行",
-                Foreground = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromRgb(0xF2, 0xF2, 0xF2)),
+                Foreground = ThemeBrush("TextPrimary"),
                 FontWeight = FontWeights.SemiBold,
                 FontSize = 13,
             });
             _ = stack.Children.Add(new TextBlock
             {
                 Text = $"按 {HotkeyFormat.ToString((HotkeyMods)AppServices.Settings.Settings.HotkeyMods, AppServices.Settings.Settings.HotkeyVk)} 打开剪贴板历史",
-                Foreground = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromRgb(0x9B, 0x9B, 0x9B)),
+                Foreground = ThemeBrush("TextSecondary"),
                 FontSize = 12,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 4, 0, 0),
             });
             var border = new Border
             {
-                Background = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromRgb(0x1C, 0x1C, 0x1C)),
-                BorderBrush = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromRgb(0x2A, 0x2A, 0x2A)),
+                Background = ThemeBrush("ButtonBackgroundAlt"),
+                BorderBrush = ThemeBrush("InputBorder"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(14, 10, 14, 12),
@@ -293,6 +290,11 @@ public partial class App : Application
         }
         catch (Exception ex) { LogService.LogEx("气泡提示失败", ex); }
     }
+
+    /// <summary>从当前主题的调色板里取画刷（主题切换后自动跟随）。</summary>
+    private static System.Windows.Media.Brush ThemeBrush(string key) =>
+        Application.Current.TryFindResource(key) as System.Windows.Media.Brush
+        ?? System.Windows.Media.Brushes.Gray;
 
     private void CreateJumpList()
     {

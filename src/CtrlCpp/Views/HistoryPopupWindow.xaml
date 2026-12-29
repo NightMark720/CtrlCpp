@@ -10,9 +10,9 @@
         ShowInTaskbar="False"
         Topmost="True"
         ShowActivated="True"
-        Background="#181818"
+        Background="{DynamicResource WindowBackground}"
         BorderThickness="1"
-        BorderBrush="#303030"
+        BorderBrush="{DynamicResource WindowBorder}"
         FontFamily="Segoe UI Variable Display, Segoe UI"
         MouseLeftButtonDown="OnDragAreaMouseLeftButtonDown"
         Left="-32000" Top="-32000">
@@ -27,18 +27,18 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="#6D6D6D" CornerRadius="10"
+                        <Border x:Name="Bd" Background="{DynamicResource CardBackground}" CornerRadius="10"
                                 BorderThickness="1.5" BorderBrush="Transparent"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#787878"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBackground}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#7E7E7E"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#EDF4FA"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardSelectedBackground}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource CardSelectedBorder}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -55,19 +55,19 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <!-- 图标方块 78×78 圆角10 #181818 -->
-                        <Border Width="78" Height="78" CornerRadius="10" Background="#181818"
+                        <Border Width="78" Height="78" CornerRadius="10" Background="{DynamicResource IconBlockBackground}"
                                 Margin="0" VerticalAlignment="Center" HorizontalAlignment="Left">
                             <Grid>
                                 <!-- 设计稿矢量文档图标（文字/链接） -->
                                 <Path Data="M19,34 C19,25.716 25.716,19 34,19 H57 C58.105,19 59,19.895 59,21 V44 C59,52.284 52.284,59 44,59 H22 C20.343,59 19,57.657 19,56 V34 Z"
-                                      Fill="#D9D9D9"
+                                      Fill="{DynamicResource DocIconFill}"
                                       Visibility="{Binding DocIconVisibility}"/>
                                 <Path Data="M30,28 H49 M30,31 H49 M30,34 H49 M30,37 H49 M30,40 H49 M30,43 H49 M30,46 H49 M30,49 H49 M30,52 H49"
-                                      Stroke="#699BF7" StrokeThickness="1"
+                                      Stroke="{DynamicResource DocIconStroke}" StrokeThickness="1"
                                       Visibility="{Binding DocIconVisibility}"/>
                                 <TextBlock Text="{Binding KindGlyph}"
                                            FontFamily="Segoe MDL2 Assets" FontSize="28"
-                                           Foreground="#FFFFFF"
+                                           Foreground="{DynamicResource GlyphForeground}"
                                            Visibility="{Binding GlyphVisibility}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <Image Source="{Binding FileIcon}" Stretch="Uniform" Margin="18"
@@ -76,11 +76,11 @@
                         </Border>
                         <StackPanel Grid.Column="1" Margin="17,0,4,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding PreviewText}"
-                                       FontSize="14" Foreground="#EDF4FA"
+                                       FontSize="14" Foreground="{DynamicResource CardTextPrimary}"
                                        TextWrapping="Wrap" MaxHeight="40"
                                        TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding Caption}"
-                                       FontSize="11" Foreground="#DADADA" Margin="0,6,0,0"
+                                       FontSize="11" Foreground="{DynamicResource CardTextSecondary}" Margin="0,6,0,0"
                                        TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Grid>
@@ -92,11 +92,11 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <Border Margin="10,10,10,0" Height="130" CornerRadius="8"
-                                Background="#181818" ClipToBounds="True">
+                                Background="{DynamicResource IconBlockBackground}" ClipToBounds="True">
                             <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
                         </Border>
                         <TextBlock Grid.Row="1" Text="{Binding Caption}"
-                                   FontSize="11" Foreground="#DADADA"
+                                   FontSize="11" Foreground="{DynamicResource CardTextSecondary}"
                                    Margin="15,7,15,10" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                 </Grid>
@@ -112,7 +112,7 @@
         </Grid.RowDefinitions>
 
         <!-- 浅色搜索框（设计稿：400×40 圆角10 #D9D9D9） -->
-        <Border Margin="10,13,10,11" Background="#D9D9D9" CornerRadius="10" Height="40">
+        <Border Margin="10,13,10,11" Background="{DynamicResource SearchBoxBackground}" CornerRadius="10" Height="40">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -121,22 +121,22 @@
                 </Grid.ColumnDefinitions>
                 <!-- 黑色描边放大镜（设计稿矢量） -->
                 <Path Data="M21.5,7 C27.89,7 33,11.96 33,18 C33,24.03 27.89,29 21.5,29 C15.11,29 10,24.03 10,18 C10,11.96 15.11,7 21.5,7 Z M30,27 L39,35"
-                      Stroke="#1A1A1A" StrokeThickness="2"
+                      Stroke="{DynamicResource SearchBoxForeground}" StrokeThickness="2"
                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                       Stretch="None" Width="40" Height="40"
                       VerticalAlignment="Center" Margin="10,0,0,0"/>
                 <TextBox x:Name="SearchBox" Grid.Column="1"
                          Background="Transparent" BorderThickness="0"
-                         Foreground="#1A1A1A" CaretBrush="#FF8577"
+                         Foreground="{DynamicResource SearchBoxForeground}" CaretBrush="#FF8577"
                          VerticalAlignment="Center" Margin="8,0,0,0" FontSize="13.5"
                          TextChanged="OnSearchChanged"/>
                 <TextBlock x:Name="SearchPlaceholder" Grid.Column="1"
-                           Text="搜索文本或链接" Foreground="#6D6D6D"
+                           Text="搜索文本或链接" Foreground="{DynamicResource SearchBoxPlaceholder}"
                            VerticalAlignment="Center" Margin="9,0,0,0" FontSize="13.5"
                            IsHitTestVisible="False"/>
                 <TextBlock x:Name="ClearBtn" Grid.Column="2" Text="&#xE711;"
                            FontFamily="Segoe MDL2 Assets" FontSize="13"
-                           Foreground="#595959" VerticalAlignment="Center"
+                           Foreground="{DynamicResource SearchBoxClear}" VerticalAlignment="Center"
                            Margin="0,0,14,0" Visibility="Collapsed"
                            Cursor="Hand" MouseLeftButtonDown="OnClearButtonMouseDown"
                            MouseLeftButtonUp="OnClearSearch"/>
@@ -159,15 +159,15 @@
         <StackPanel x:Name="EmptyState" Grid.Row="1" Visibility="Collapsed"
                     VerticalAlignment="Center" HorizontalAlignment="Center">
             <TextBlock Text="&#xE8B9;" FontFamily="Segoe MDL2 Assets" FontSize="34"
-                       Foreground="#3A3A3A" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="EmptyText" Text="暂无剪贴板记录" Foreground="#8C8C8C"
+                       Foreground="{DynamicResource EmptyIconForeground}" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="EmptyText" Text="暂无剪贴板记录" Foreground="{DynamicResource StatusText}"
                        FontSize="13" HorizontalAlignment="Center" Margin="0,12,0,0"
                        TextAlignment="Center"/>
         </StackPanel>
 
-        <Border Grid.Row="2" Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="#2E2E2E"
+        <Border Grid.Row="2" Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}"
                 Padding="12,7">
-            <TextBlock x:Name="StatusText" FontSize="11" Foreground="#8C8C8C"
+            <TextBlock x:Name="StatusText" FontSize="11" Foreground="{DynamicResource StatusText}"
                        Text="共 0 条 · Enter 粘贴 · Del 删除 · Esc 关闭"/>
         </Border>
     </Grid>

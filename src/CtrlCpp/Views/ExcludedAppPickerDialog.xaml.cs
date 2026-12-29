@@ -20,7 +20,7 @@ public partial class ExcludedAppPickerDialog : Window
         InitializeComponent();
         ProcList.ItemsSource = _rows;
         SourceInitialized += (_, _) => ThemeService.ApplyDarkTitleBar(
-            new System.Windows.Interop.WindowInteropHelper(this).Handle, true);
+            new System.Windows.Interop.WindowInteropHelper(this).Handle, ThemeService.IsDark);
         foreach (var p in ProcessPickerService.GetVisibleWindowProcesses())
             _all.Add(new Row(p.ExeName, p.Display));
         Refill("");
