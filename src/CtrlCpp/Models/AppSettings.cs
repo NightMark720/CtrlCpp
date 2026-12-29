@@ -7,6 +7,9 @@ public sealed class AppSettings
     public bool StartWithWindows { get; set; } = true;
     public List<string> ExcludedApps { get; set; } = new();
 
+    /// <summary>暂停记录剪贴板（托盘菜单开关，保存后重启仍生效）。</summary>
+    public bool RecordingPaused { get; set; }
+
     /// <summary>打开历史窗口的快捷键（默认 Ctrl=1 + 空格 0x20，见 HotkeyMods 枚举）。</summary>
     public int HotkeyMods { get; set; } = 1;
     public int HotkeyVk { get; set; } = 0x20;

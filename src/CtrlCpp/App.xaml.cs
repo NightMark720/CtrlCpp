@@ -169,6 +169,11 @@ public partial class App : Application
         try
         {
             if (payload == null) return;
+            if (AppServices.Settings.Settings.RecordingPaused)
+            {
+                LogService.Log("记录已暂停，跳过");
+                return;
+            }
             if (AppServices.Settings.IsExcluded(payload.SourceApp))
             {
                 LogService.Log($"来源 {payload.SourceApp} 在排除列表，跳过");
@@ -209,13 +214,30 @@ public partial class App : Application
         miSettings.Click += (_, _) => ShowSettings();
         var miHistory = new MenuItem { Header = "历史记录" };
         miHistory.Click += (_, _) => AppServices.Popup.Show();
+        var miPause = new MenuItem
+        {
+            Header = "暂停记录",
+            IsCheckable = true,
+            IsChecked = AppServices.Settings.Settings.RecordingPaused,
+        };
+        miPause.Click += (_, _) =>
+        {
+            var paused = miPause.IsChecked;
+            AppServices.Settings.Settings.RecordingPaused = paused;
+            AppServices.Settings.Save();
+            _tray.ToolTipText = paused ? "CtrlC++ — 剪贴板历史（已暂停记录）" : "CtrlC++ — 剪贴板历史";
+            LogService.Log(paused ? "已暂停记录" : "已恢复记录");
+        };
         var miExit = new MenuItem { Header = "退出" };
         miExit.Click += (_, _) => ExitApp();
         _ = menu.Items.Add(miSettings);
         _ = menu.Items.Add(miHistory);
+        _ = menu.Items.Add(miPause);
         _ = menu.Items.Add(new Separator());
         _ = menu.Items.Add(miExit);
         _tray.ContextMenu = menu;
+        if (AppServices.Settings.Settings.RecordingPaused)
+            _tray.ToolTipText = "CtrlC++ — 剪贴板历史（已暂停记录）";
         _tray.TrayLeftMouseUp += (_, _) => AppServices.Popup.Show();
 
         // 纯代码创建的 TaskbarIcon 不在可视化树中，必须强制创建托盘图标
