@@ -4,7 +4,7 @@
 
 ## 下载与安装
 
-在仓库的 **Releases** 页面下载 `CtrlCpp-Setup-1.4.0.exe`，双击后按中文安装向导操作即可。
+在仓库的 **Releases** 页面下载 `CtrlCpp-Setup-1.5.0.exe`，双击后按中文安装向导操作即可。
 
 - 无需另外安装 .NET 运行时
 - 安装到当前用户目录，无需管理员权限
@@ -70,7 +70,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 ISCC.exe installer/setup.iss
 ```
 
-安装包输出到 `installer/CtrlCpp-Setup-1.4.0.exe`。仓库不提交大型二进制构建产物，正式安装包随 GitHub Release 分发。
+安装包输出到 `installer/CtrlCpp-Setup-1.5.0.exe`。仓库不提交大型二进制构建产物，正式安装包随 GitHub Release 分发。
 
 ## 技术栈
 
